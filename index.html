@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AimPulse // Minimalist Aim Trainer</title>
+  <link rel="stylesheet" href="styles.css?v=1.3">
+</head>
+<body>
+  <!-- Full Screen Entrance Portal -->
+  <div id="splash-overlay" class="splash-overlay">
+    <h1 class="splash-title">AIMPULSE</h1>
+    <p class="splash-desc">A minimalist high-performance aim trainer. Select a theme, choose a mode, and click below to enter.</p>
+    <button id="splash-play-btn" class="play-btn-large">Enter Arena</button>
+  </div>
+
+  <div class="app-container">
+    
+    <!-- Top Header Bar -->
+    <header class="glass-panel">
+      <div class="logo">
+        AIMPULSE <span>v1.0</span>
+      </div>
+      <div class="theme-selector">
+        <button class="theme-btn cyber active" data-theme="cyber" title="Cyberpunk Theme"></button>
+        <button class="theme-btn emerald" data-theme="emerald" title="Emerald Theme"></button>
+        <button class="theme-btn amber" data-theme="amber" title="Amber Theme"></button>
+        <button class="theme-btn amethyst" data-theme="amethyst" title="Amethyst Theme"></button>
+      </div>
+    </header>
+
+    <!-- Sidebar Dashboard -->
+    <aside class="sidebar glass-panel">
+      <div class="stats-grid">
+        <div class="stat-box">
+          <span class="stat-label">Score</span>
+          <span id="score-val" class="stat-value highlight">000</span>
+        </div>
+
+        <div class="stat-box">
+          <span class="stat-label">High Score</span>
+          <span id="high-score-val" class="stat-value highlight">0</span>
+        </div>
+
+        <div class="stat-box">
+          <span class="stat-label">Time Left</span>
+          <span id="time-val" class="stat-value">30.0s</span>
+        </div>
+
+        <div class="stat-box">
+          <span class="stat-label">Accuracy</span>
+          <span id="accuracy-val" class="stat-value">100%</span>
+        </div>
+      </div>
+
+      <div class="sidebar-divider"></div>
+
+      <div class="setting-group">
+        <span class="setting-title">Game Mode</span>
+        <div class="mode-selector">
+          <button class="mode-btn active" data-mode="classic">
+            Classic
+          </button>
+          <button class="mode-btn" data-mode="precision">
+            Precision
+          </button>
+          <button class="mode-btn" data-mode="speed">
+            Speed
+          </button>
+        </div>
+      </div>
+
+      <div class="sidebar-divider"></div>
+
+      <button id="action-btn" class="control-btn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+        <span>Start Game</span>
+      </button>
+
+      <div class="sidebar-row">
+        <button id="home-btn" class="sub-btn" title="Back to Home Splash Screen">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+          Home
+        </button>
+        <button id="reset-btn" class="sub-btn" title="Restart Game / Reset Score">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path></svg>
+          Reset
+        </button>
+      </div>
+    </aside>
+
+    <!-- Interactive Game Arena -->
+    <main id="arena-container" class="arena-container glass-panel">
+      <!-- Arena mouse tracker & target layer -->
+      <div id="arena" class="arena"></div>
+      
+      <!-- Custom Crosshair Cursor -->
+      <div id="custom-cursor" class="custom-cursor"></div>
+
+      <!-- Live Combo Multiplier Overlay -->
+      <div id="combo-banner" class="combo-banner glass-panel">
+        <span id="combo-count">2x</span> Combo!
+      </div>
+
+
+
+      <!-- Pause screen overlay -->
+      <div id="pause-overlay" class="pause-overlay">
+        <h2 style="font-size: 2rem; font-weight: 800; letter-spacing: 1px;">TRAINER PAUSED</h2>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">Press ESC or click below to resume</p>
+        <button id="resume-btn" class="play-btn-large" style="padding: 10px 30px; font-size: 1rem;">Resume Session</button>
+        <div style="display: flex; gap: 15px; margin-top: 10px;">
+          <button id="pause-home-btn" class="play-btn-large secondary" style="padding: 8px 20px; font-size: 0.9rem;">Home</button>
+          <button id="pause-reset-btn" class="play-btn-large secondary" style="padding: 8px 20px; font-size: 0.9rem;">Reset</button>
+        </div>
+      </div>
+
+      <!-- Game Over Scorecard Modal Overlay -->
+      <div id="modal-overlay" class="modal-overlay">
+        <div class="scorecard glass-panel">
+          <h2>Session Summary</h2>
+          <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 10px;" id="mode-summary-label">Classic Mode</p>
+          
+          <div class="grade-container">
+            <div class="grade-circle"></div>
+            <div id="grade-val" class="grade-value">A</div>
+          </div>
+
+          <div class="grid-stats">
+            <div class="modal-stat">
+              <span class="modal-stat-label">Final Score</span>
+              <span id="modal-score" class="modal-stat-val highlight">0</span>
+            </div>
+            <div class="modal-stat">
+              <span class="modal-stat-label">Accuracy</span>
+              <span id="modal-accuracy" class="modal-stat-val">0%</span>
+            </div>
+            <div class="modal-stat">
+              <span class="modal-stat-label">Blocks Popped</span>
+              <span id="modal-hits" class="modal-stat-val">0</span>
+            </div>
+            <div class="modal-stat">
+              <span class="modal-stat-label">Avg Reaction</span>
+              <span id="modal-reaction" class="modal-stat-val">0ms</span>
+            </div>
+          </div>
+
+          <div class="modal-actions">
+            <button id="retry-btn" class="modal-btn primary">Play Again</button>
+            <button id="close-modal-btn" class="modal-btn secondary">Dashboard</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+  </div>
+
+  <script src="app.js?v=1.2"></script>
+</body>
+</html>
